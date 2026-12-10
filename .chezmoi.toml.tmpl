@@ -6,8 +6,8 @@
 encryption = "age"
 
 [age]
+identity  = {{ $keyPath                                                     | quote }}
 recipient = {{ trim (output .chezmoi.executable "age-keygen" "-y" $keyPath) | quote }}
-identity  = {{ $keyPath                                           | quote }}
 
 [diff]
 exclude = ["scripts"]
@@ -15,23 +15,26 @@ exclude = ["scripts"]
 [scriptEnv]
 NPM_CONFIG_USERCONFIG = {{ joinPath .chezmoi.homeDir ".config" "npm" "npmrc" | quote }}
 
-[data.zsh]
-zdotdir = {{ joinPath .chezmoi.homeDir ".config" "zsh" | quote }}
-
 [data.git]
 user_signing_key = {{ promptStringOnce . "git.user_signing_key" "Git: SSH signing public key path" | quote }}
 
-[data.systemd.user]
-is_reload_after_apply = {{ promptBoolOnce . "systemd.user.is_reload_after_apply" "systemd user: Reload the user manager after apply" true }}
+[data.mcp]
+context7_api_key    = {{ promptStringOnce . "mcp.context7_api_key"    "MCP: CONTEXT7_API_KEY"                                                           | quote }}
+ida_pro_dir         = {{ promptStringOnce . "mcp.ida_pro_dir"         "MCP: IDA Pro directory" (joinPath .chezmoi.homeDir ".local" "opt" "ida-pro-9.3") | quote }}
+tavily_api_key      = {{ promptStringOnce . "mcp.tavily_api_key"      "MCP: tavilyApiKey"                                                               | quote }}
+windsurf_api_key    = {{ promptStringOnce . "mcp.windsurf_api_key"    "MCP: WINDSURF_API_KEY"                                                           | quote }}
 
 [data.mirror]
 is_using_mirror = {{ promptBoolOnce . "mirror.is_using_mirror" "Mirror: Use package registry mirrors (npm/pnpm, PyPI) on this device" false }}
 
+[data.openchamber]
+ui_password = {{ promptStringOnce . "openchamber.ui_password" "OpenChamber: UI login password" | quote }}
+
 [data.sub_store]
 backend_path = {{ promptStringOnce . "sub_store.backend_path" "Sub-Store: SUB_STORE_FRONTEND_BACKEND_PATH" | quote }}
 
-[data.mcp]
-context7_api_key    = {{ promptStringOnce . "mcp.context7_api_key"    "MCP: CONTEXT7_API_KEY"                                                                               | quote }}
-tavily_api_key      = {{ promptStringOnce . "mcp.tavily_api_key"      "MCP: tavilyApiKey"                                                                                   | quote }}
-windsurf_api_key    = {{ promptStringOnce . "mcp.windsurf_api_key"    "MCP: WINDSURF_API_KEY"                                                                               | quote }}
-ida_pro_dir         = {{ promptStringOnce . "mcp.ida_pro_dir"         "MCP: IDA Pro directory"                     (joinPath .chezmoi.homeDir ".local" "opt" "ida-pro-9.3") | quote }}
+[data.systemd.user]
+is_reload_after_apply = {{ promptBoolOnce . "systemd.user.is_reload_after_apply" "systemd user: Reload the user manager after apply" true }}
+
+[data.zsh]
+zdotdir = {{ joinPath .chezmoi.homeDir ".config" "zsh" | quote }}

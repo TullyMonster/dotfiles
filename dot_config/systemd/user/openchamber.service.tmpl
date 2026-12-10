@@ -9,6 +9,7 @@ Type=simple
 Environment=PATH=%h/.local/share/mise/shims:/usr/bin:/bin
 Environment=OPENCODE_SKIP_START=true
 Environment=OPENCHAMBER_ALLOW_REMOTE_OPENAI_COMPAT_URLS=true
+Environment=OPENCHAMBER_UI_PASSWORD={{ .openchamber.ui_password | replace "%" "%%" | quote }}
 ExecStart=%h/.local/libexec/openchamber/serve
 SuccessExitStatus=143
 Restart=on-failure
