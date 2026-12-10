@@ -35,9 +35,10 @@ login_shell = "/usr/bin/zsh"
 
 [tools]
 bat = "latest"
+{{ if .mise.is_claude_installed }}claude = "latest"{{ "\n" }}{{ end -}}
 biome = "latest"
-btop = "latest"
 cmake = "latest"
+"conda:btop" = "latest"
 delta = "latest"
 fastfetch = "latest"
 fd = "latest"

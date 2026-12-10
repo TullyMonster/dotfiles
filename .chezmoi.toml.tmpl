@@ -27,6 +27,9 @@ windsurf_api_key    = {{ promptStringOnce . "mcp.windsurf_api_key"    "MCP: WIND
 [data.mirror]
 is_using_mirror = {{ promptBoolOnce . "mirror.is_using_mirror" "Mirror: Use package registry mirrors (npm/pnpm, PyPI) on this device" false }}
 
+[data.mise]
+is_claude_installed = {{ promptBoolOnce . "mise.is_claude_installed" "mise: Install Claude Code CLI on this device" false }}
+
 [data.openchamber]
 ui_password = {{ promptStringOnce . "openchamber.ui_password" "OpenChamber: UI login password" | quote }}
 

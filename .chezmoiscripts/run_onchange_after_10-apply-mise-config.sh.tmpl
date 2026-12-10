@@ -5,8 +5,8 @@
 # ==================================================
 # 安装 ~/.config/mise/config.toml 中声明的系统包和工具
 # ==================================================
-# {{ include "dot_config/mise/config.toml" | sha256sum }}
 # {{ include "dot_local/libexec/mise-bootstrap/executable_configure-xpra-apt-repository" | sha256sum }}
+# {{ includeTemplate "dot_config/mise/config.toml.tmpl" . | sha256sum }}
 
 set -eu
 
