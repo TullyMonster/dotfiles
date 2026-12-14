@@ -1,15 +1,31 @@
 {
   "files.associations": {
+    "npmrc.tmpl": "ini",
+    "*.{service,container}.tmpl": "ini",
+    "**/dot_config/git/config.tmpl": "ini",
+    "**/dot_config/pip/pip.conf.tmpl": "ini",
+    "*.json.tmpl": "json",
     "*.tmpl": "plaintext",
     "*.zsh": "shellscript",
-    "dot_z{login,logout,profile,shrc}": "shellscript"
+    "*.sh.tmpl": "shellscript",
+    "dot_z{login,logout,profile,shrc}": "shellscript",
+    "dot_z{shenv,login,logout,profile,shrc}.tmpl": "shellscript",
+    "**/dot_local/libexec/nvim/executable_wrapper.tmpl": "shellscript",
+    "**/dot_config/private_openchamber/modify_*.json.tmpl": "shellscript",
+    "*.toml.tmpl": "toml"
   },
   "customLocalFormatters.formatters": [
     {
       "languages": [
+        "javascript"
+      ],
+      "command": "prettier --parser babel --no-config"
+    },
+    {
+      "languages": [
         "json"
       ],
-      "command": "jq ."
+      "command": "python3 .vscode/formatter_shim.py \"${file}\" jq ."
     },
     {
       "languages": [
@@ -19,27 +35,9 @@
     },
     {
       "languages": [
-        "javascript"
-      ],
-      "command": "prettier --parser babel --no-config"
-    },
-    {
-      "languages": [
         "markdown"
       ],
       "command": "prettier --parser markdown --prose-wrap preserve --no-config"
-    },
-    {
-      "languages": [
-        "yaml"
-      ],
-      "command": "yq -M -P -p=yaml -o=yaml '.'"
-    },
-    {
-      "languages": [
-        "toml"
-      ],
-      "command": "taplo format --no-auto-config --stdin-filepath=input.toml -"
     },
     {
       "languages": [
@@ -51,18 +49,30 @@
       "languages": [
         "shellscript"
       ],
-      "command": "shuck format --stdin-filename=\"${file}\" -"
+      "command": "python3 .vscode/formatter_shim.py \"${file}\" shuck format --stdin-filename @target-path@ -"
+    },
+    {
+      "languages": [
+        "toml"
+      ],
+      "command": "python3 .vscode/formatter_shim.py \"${file}\" taplo format --no-auto-config --option reorder_keys=true --stdin-filepath=input.toml -"
+    },
+    {
+      "languages": [
+        "yaml"
+      ],
+      "command": "yq -M -P -p=yaml -o=yaml '.'"
     }
   ],
+  "[javascript]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "jkillian.custom-local-formatters"
+  },
   "[json]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "jkillian.custom-local-formatters"
   },
   "[jsonc]": {
-    "editor.formatOnSave": true,
-    "editor.defaultFormatter": "jkillian.custom-local-formatters"
-  },
-  "[javascript]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "jkillian.custom-local-formatters"
   },
@@ -73,7 +83,11 @@
       "source.fixAll.markdownlint": "explicit"
     }
   },
-  "[yaml]": {
+  "[python]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "jkillian.custom-local-formatters"
+  },
+  "[shellscript]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "jkillian.custom-local-formatters"
   },
@@ -81,11 +95,7 @@
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "jkillian.custom-local-formatters"
   },
-  "[python]": {
-    "editor.formatOnSave": true,
-    "editor.defaultFormatter": "jkillian.custom-local-formatters"
-  },
-  "[shellscript]": {
+  "[yaml]": {
     "editor.formatOnSave": true,
     "editor.defaultFormatter": "jkillian.custom-local-formatters"
   }
