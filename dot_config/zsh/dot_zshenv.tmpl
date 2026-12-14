@@ -39,6 +39,9 @@ export ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-${ZSH_VERSION
 # npm
 export NPM_CONFIG_USERCONFIG="${HOME}/.config/npm/npmrc" # 用户级配置文件路径
 
+# Claude Code
+export CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-${XDG_CONFIG_HOME}/claude}" # 设置、会话记录和插件目录
+
 # OpenCode
 export OPENCODE_DISABLE_CLAUDE_CODE=1 # 禁用对 Claude Code 的回退性兼容
 export OPENSPEC_TELEMETRY=0           # 禁用 OpenSpec 遥测
