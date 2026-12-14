@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.12"
 # ///
-"""Ghidra version manager"""
+"""Ghidra 版本管理器。"""
 
 import argparse
 import fcntl
@@ -34,12 +34,12 @@ LOCK_FILE = STATE_DIR / 'ghidra-manager.lock'
 
 
 class ManagerError(Exception):
-    """Recoverable error reported to the user"""
+    """可恢复的错误，直接展示给用户。"""
 
 
 @dataclass(frozen=True)
 class GhidraRelease:
-    """Represents a Ghidra release from GitHub"""
+    """GitHub 上的一个 Ghidra 发布版本。"""
 
     version: str
     zip_filename: str
@@ -49,7 +49,7 @@ class GhidraRelease:
 
 @dataclass(frozen=True)
 class Installation:
-    """Represents a local Ghidra installation"""
+    """本地的一份 Ghidra 安装。"""
 
     path: Path
     version: str
@@ -61,13 +61,13 @@ class Installation:
 
 
 class Network:
-    """HTTP request handling"""
+    """处理 HTTP 请求。"""
 
     USER_AGENT = 'ghidra-manager'
 
     @staticmethod
     def fetch_json(url: str) -> dict:
-        """Fetch and parse JSON from URL"""
+        """请求 URL 并解析响应中的 JSON 对象。"""
         request = urllib.request.Request(url, headers={'User-Agent': Network.USER_AGENT})
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
@@ -84,7 +84,7 @@ class Network:
 
     @staticmethod
     def download_file(url: str, destination: Path) -> None:
-        """Download file to destination with atomic rename"""
+        """下载文件到目标路径，先写 .part 再原子重命名。"""
         part_file = destination.with_suffix(destination.suffix + '.part')
         part_file.unlink(missing_ok=True)
 
@@ -96,11 +96,11 @@ class Network:
 
 
 class FileSystem:
-    """File system operations"""
+    """文件系统操作。"""
 
     @staticmethod
     def compute_sha256(path: Path) -> str:
-        """Compute SHA-256 checksum of file"""
+        """计算文件的 SHA-256 校验和。"""
         hasher = hashlib.sha256()
         with path.open('rb') as f:
             for chunk in iter(lambda: f.read(1024 * 1024), b''):
@@ -109,7 +109,7 @@ class FileSystem:
 
     @staticmethod
     def verify_zip(path: Path) -> None:
-        """Verify zip file integrity"""
+        """检查 zip 文件本身是否完整可读。"""
         try:
             with zipfile.ZipFile(path) as zf:
                 if not zf.infolist():
@@ -121,20 +121,20 @@ class FileSystem:
 
     @staticmethod
     def extract_zip(zip_path: Path, dest_dir: Path) -> None:
-        """Extract zip with path validation and permission preservation"""
+        """解压 zip，同时校验路径并恢复 Unix 权限。"""
         dest_resolved = dest_dir.resolve()
 
         with zipfile.ZipFile(zip_path) as zf:
-            # Validate all members before extraction
+            # 先校验所有成员路径，确认都在目标目录内再解压
             for member in zf.infolist():
                 target = (dest_dir / member.filename).resolve()
                 if dest_resolved not in (target, *target.parents):
                     raise ManagerError(f'Zip path traversal detected: {member.filename}')
 
-            # Extract all files
+            # 解压全部文件
             zf.extractall(dest_dir)
 
-            # Restore Unix permissions
+            # 恢复 Unix 权限
             for member in zf.infolist():
                 if mode := member.external_attr >> 16:
                     target = dest_dir / member.filename
@@ -143,7 +143,7 @@ class FileSystem:
 
     @staticmethod
     def atomic_symlink(target: Path, link_path: Path) -> None:
-        """Create or replace symlink atomically"""
+        """原子地创建或替换符号链接。"""
         if link_path.exists() and not link_path.is_symlink():
             raise ManagerError(f'Cannot replace non-symlink: {link_path}')
 
@@ -155,7 +155,7 @@ class FileSystem:
     @staticmethod
     @contextmanager
     def exclusive_lock(lock_path: Path) -> Iterator[None]:
-        """Acquire exclusive file lock"""
+        """获取进程间独占文件锁。"""
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         with lock_path.open('a') as f:
             try:
@@ -169,7 +169,7 @@ class FileSystem:
 
 
 class GhidraReleaseService:
-    """Discovers and parses Ghidra releases from GitHub"""
+    """从 GitHub 发现并解析 Ghidra 发布版本。"""
 
     GHIDRA_LATEST_API = 'https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest'
     GHIDRA_TAG_API_TEMPLATE = 'https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/tags/Ghidra_{version}_build'
@@ -178,7 +178,7 @@ class GhidraReleaseService:
 
     @classmethod
     def fetch_release(cls, version: str | None = None) -> GhidraRelease:
-        """Fetch release metadata for latest or specific version."""
+        """获取最新版本或指定版本的发布信息。"""
         requested_version = None if version in (None, 'latest') else version
         if requested_version:
             cls._validate_version(requested_version)
@@ -196,7 +196,7 @@ class GhidraReleaseService:
 
     @classmethod
     def _parse_release(cls, data: dict, requested_version: str | None) -> GhidraRelease:
-        """Extract Ghidra zip asset from release JSON"""
+        """从发布 JSON 中取出 Ghidra 的 zip 资源。"""
         for asset in data.get('assets', []):
             name = asset.get('name', '')
             match = cls.ASSET_PATTERN.fullmatch(name)
@@ -216,7 +216,7 @@ class GhidraReleaseService:
 
 
 class GhidraService:
-    """Manages Ghidra installations"""
+    """管理 Ghidra 的安装与切换。"""
 
     INSTALL_DIR_PATTERN = re.compile(r'^ghidra_([^_]+)_PUBLIC$')
 
@@ -226,7 +226,7 @@ class GhidraService:
         self.zip_cache = GHIDRA_ZIP_CACHE
 
     def install(self, version: str | None = None) -> Installation:
-        """Install or activate Ghidra version"""
+        """安装并激活指定版本的 Ghidra。"""
         release = GhidraReleaseService.fetch_release(version)
 
         print(f'Ghidra {release.version}')
@@ -235,7 +235,7 @@ class GhidraService:
 
         install_dir = self.root / f'ghidra_{release.version}_PUBLIC'
 
-        # Check if already installed
+        # 目录已存在就直接复用，不再下载
         if install_dir.exists():
             installation = Installation(install_dir, release.version)
             if not installation.is_valid:
@@ -250,7 +250,7 @@ class GhidraService:
         return installation
 
     def upgrade(self, prune: bool = False) -> Installation:
-        """Upgrade to latest version"""
+        """升级到最新版本。"""
         release = GhidraReleaseService.fetch_release()
         current = self.get_current()
 
@@ -270,7 +270,7 @@ class GhidraService:
         return installation
 
     def get_current(self) -> Installation | None:
-        """Get current installation"""
+        """读取当前激活的安装。"""
         if not self.current_link.exists() and not self.current_link.is_symlink():
             return None
 
@@ -284,7 +284,7 @@ class GhidraService:
         return None
 
     def list_installed(self) -> list[Installation]:
-        """List all installed versions"""
+        """列出所有已安装的版本。"""
         if not self.root.exists():
             return []
 
@@ -296,11 +296,11 @@ class GhidraService:
         return sorted(installations, key=lambda i: i.version)
 
     def prune_interactive(self) -> None:
-        """Interactively remove old versions and cached zips"""
+        """交互式清理旧版本和 zip 缓存。"""
         for f in list(self.zip_cache.glob('*.zip.part')):
             f.unlink()
 
-        # Prune zip cache
+        # 清理 zip 缓存
         if zip_files := list(self.zip_cache.glob('*.zip')):
             print('\nCached zip files:')
             for f in zip_files:
@@ -312,7 +312,7 @@ class GhidraService:
             else:
                 print('Kept.')
 
-        # Prune old installations
+        # 清理旧安装
         current = self.get_current()
         if not current:
             print('\nNo current installation, skipping prune.')
@@ -331,7 +331,7 @@ class GhidraService:
                 print('Kept.')
 
     def _download_cached(self, release: GhidraRelease) -> Path:
-        """Download zip to cache or use cached copy"""
+        """将 zip 下载到缓存，已有缓存则直接复用。"""
         self.zip_cache.mkdir(parents=True, exist_ok=True)
         zip_path = self.zip_cache / release.zip_filename
 
@@ -347,7 +347,7 @@ class GhidraService:
         return zip_path
 
     def _verify_zip(self, zip_path: Path, expected_sha256: str | None) -> None:
-        """Verify zip integrity and checksum"""
+        """校验 zip 的完整性和 SHA-256。"""
         if expected_sha256:
             actual = FileSystem.compute_sha256(zip_path)
             if actual != expected_sha256:
@@ -356,7 +356,7 @@ class GhidraService:
         FileSystem.verify_zip(zip_path)
 
     def _extract_and_validate(self, zip_path: Path, install_dir: Path, release: GhidraRelease) -> Installation:
-        """Extract zip to staging area then move to final location"""
+        """先解压到暂存目录，校验通过后再移到最终位置。"""
         staging_root = self.root / f'.staging-{os.getpid()}'
         staging_root.mkdir(parents=True, exist_ok=True)
 
@@ -374,7 +374,7 @@ class GhidraService:
             shutil.rmtree(staging_root, ignore_errors=True)
 
     def _activate(self, installation: Installation) -> None:
-        """Make installation current"""
+        """把安装设为当前版本。"""
         self.root.mkdir(parents=True, exist_ok=True)
         FileSystem.atomic_symlink(installation.path, self.current_link)
 
@@ -385,7 +385,7 @@ class GhidraService:
 
 
 def cmd_status() -> None:
-    """Show Ghidra installation status."""
+    """显示 Ghidra 的安装状态。"""
     ghidra_svc = GhidraService()
 
     print('Paths:')
@@ -415,28 +415,28 @@ def cmd_status() -> None:
 
 
 def cmd_use(version: str) -> None:
-    """Install or activate a Ghidra version."""
+    """安装或激活指定的版本的 Ghidra。"""
     ghidra_svc = GhidraService()
     with FileSystem.exclusive_lock(LOCK_FILE):
         ghidra_svc.install(version)
 
 
 def cmd_upgrade(prune: bool = False) -> None:
-    """Upgrade Ghidra to the latest version."""
+    """将 Ghidra 升级到最新版本。"""
     ghidra_svc = GhidraService()
     with FileSystem.exclusive_lock(LOCK_FILE):
         ghidra_svc.upgrade(prune=prune)
 
 
 def cmd_prune() -> None:
-    """Interactively prune old installations and cached files."""
+    """交互式清理旧安装和缓存文件。"""
     ghidra_svc = GhidraService()
     with FileSystem.exclusive_lock(LOCK_FILE):
         ghidra_svc.prune_interactive()
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Build CLI argument parser."""
+    """构建命令行参数解析器。"""
     parser = argparse.ArgumentParser(
         description='Manage user-local Ghidra installations',
         epilog='Examples:\n  %(prog)s status\n  %(prog)s use latest\n  %(prog)s use X.Y.Z\n  %(prog)s upgrade --prune\n  %(prog)s prune',
@@ -459,7 +459,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str]) -> int:
-    """Main entry point."""
+    """程序入口。"""
     parser = build_parser()
 
     if not argv:
