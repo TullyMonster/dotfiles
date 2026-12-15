@@ -4,3 +4,5 @@ key.txt
 /.codegraph/
 /.cortexkit/
 /.opencode/
+# 本地临时文件
+/extras/local/
