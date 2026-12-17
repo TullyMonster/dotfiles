@@ -1,0 +1,50 @@
+#!/usr/bin/env sh
+
+set -eu
+
+_image='docker.io/xykt/ipquality'
+_progress_pattern=']# '
+_promo_pattern='Check\.Place'
+_esc="$(printf '\033')"
+_erase_pattern="${_esc}\[[12][AK]"
+_screen_clear_pattern="${_esc}\[[HJ]"
+_clear_line="$(printf '\r%s[2K' "${_esc}")"
+
+_report="$(mktemp)"
+_status="$(mktemp)"
+_stderr="$(mktemp)"
+
+trap 'rm -f "${_report}" "${_status}" "${_stderr}"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+podman pull -q "${_image}" > /dev/null
+
+(
+  if podman run --rm --net=host --pull=never "${_image}" -p "$@"; then
+    printf '0\n' > "${_status}"
+  else
+    printf '%s\n' "$?" > "${_status}"
+  fi
+) 2>&1 > "${_report}" \
+  | stdbuf -o0 tee "${_stderr}" \
+  | stdbuf -o0 tr '\r' '\n' \
+  | sed -u -n \
+    -e "/${_progress_pattern}/!d" \
+    -e "s/${_erase_pattern}//g" \
+    -e 'p' \
+  | stdbuf -o0 tr '\n' '\r' >&2
+
+_status_code="$(cat "${_status}")"
+if grep -aFq "${_progress_pattern}" "${_stderr}"; then
+  printf '%s' "${_clear_line}" >&2
+fi
+
+if [ "${_status_code}" -ne 0 ] && [ ! -s "${_report}" ]; then
+  cat "${_stderr}" >&2
+fi
+
+sed -e "s/${_screen_clear_pattern}//g" -e 's/^\r*//' -e "/${_promo_pattern}/d" "${_report}"
+
+exit "${_status_code}"
