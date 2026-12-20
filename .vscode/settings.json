@@ -1,7 +1,7 @@
 {
   "files.associations": {
     "npmrc.tmpl": "ini",
-    "*.{service,container}.tmpl": "ini",
+    "*.{service,container}{,.tmpl}": "ini",
     "**/dot_config/git/config.tmpl": "ini",
     "**/dot_config/pip/pip.conf.tmpl": "ini",
     "*.json.tmpl": "json",
