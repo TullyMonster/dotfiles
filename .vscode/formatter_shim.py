@@ -7,7 +7,7 @@ chezmoi 在 `.tmpl` 模板文件中用 `{{` 和 `}}` 界定符包裹模板动作
 于是，本脚本先把模板动作替换为占位符，交给格式化器处理，再还原动作并校验渲染结果。具体步骤如下：
 
 1. 对于非模板文件的格式化，将参数中的 `@target-path@` （若有）替换为目标文件路径后，直接交给格式化器处理并结束流程。
-   对于模板文件，将参数中的 `@target-path@` （若有）替换为目标文件路径（去掉 `.tmpl` 扩展名）后，执行后续步骤。
+   对于模板文件，将参数中的 `@target-path@` （若有）替换为目标文件路径（去掉 `.tmpl` 扩展名）后，执行后续步骤；`.chezmoi.toml.tmpl` 原样返回。
 2. 根据目标语言，将原文（待格式化模板文件）中的 `{{ ... }}` 全部替换为合法占位符，得到 `masked`；
    交由对应的格式化器处理，得到 `formatted`。
     - 若 `formatted` 与 `masked` 无差异，说明原文已经是格式化后的状态，直接返回原文并结束流程。
@@ -15,24 +15,23 @@ chezmoi 在 `.tmpl` 模板文件中用 `{{` 和 `}}` 界定符包裹模板动作
     - 若结果与 `formatted` 有差异，说明该格式化器不满足幂等约定。于是，脚本以失败退出，由编辑器保留原文。
 4. 将 `formatted` 中的占位符替换为原始的模板动作，得到 `restored`。
     - 若 `restored` 的模板动作与原文的不一致，说明该格式化器重排了内容。于是，脚本以失败退出，由编辑器保留原文。
-5. 使用 `chezmoi execute-template` 渲染原文并格式化，得到 `before`；渲染 `restored` 并格式化，得到 `after`。
+5. 对于 `.chezmoitemplates` 之外的模板，使用 `chezmoi execute-template` 渲染原文并格式化，得到 `before`；渲染 `restored` 并格式化，得到 `after`。
     - 若 `before` 与 `after` 有差异，说明格式化改变了模板文件的渲染结果。于是，脚本以失败退出，由编辑器保留原文。
     - 若 `before` 与 `after` 无差异，说明格式化没有改变模板文件的渲染结果。于是，用 `restored` 更新原文。
+   `.chezmoitemplates` 下的片段模板依赖调用方数据，跳过本步并使用 `restored` 更新原文。
 """
 
-import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 _SOURCE_DIR = Path(__file__).resolve().parent.parent
+_PARTIAL_TEMPLATES_DIR = _SOURCE_DIR / '.chezmoitemplates'
 _TEMPLATE_SUFFIX = '.tmpl'
 _INIT_TEMPLATE = '.chezmoi.toml.tmpl'
 _TARGET_PATH = '@target-path@'
 _MARKER_PREFIX = '__chezmoi_tmpl_'
-# shortcut: 只匹配单行模板动作；遇到更复杂的语法时改用 Go 模板词法分析器。
-_ACTION_RE = re.compile(r'\{\{.*?\}\}')
 _TIMEOUT = 15
 
 
@@ -90,16 +89,67 @@ def _render(text: str) -> str:
 
 
 def _quote_after(segment: str, quote: str, string_quotes: str) -> str:
-    """返回这段内容结束后仍未闭合的引号。"""
+    """返回这段内容结束后仍未闭合的引号；引号状态不跨行。"""
     characters = iter(segment)
     for char in characters:
-        if quote == '"' and char == '\\':
-            next(characters, None)
+        if char == '\n':
+            quote = ''
+        elif quote == '"' and char == '\\':
+            if next(characters, None) == '\n':
+                quote = ''
         elif char == quote:
             quote = ''
         elif not quote and char in string_quotes:
             quote = char
     return quote
+
+
+def _action_spans(text: str) -> list[tuple[int, int]]:
+    """返回模板动作的起止位置，忽略动作注释与字符串字面量中的定界符。"""
+    spans: list[tuple[int, int]] = []
+    index = 0
+    while (start := text.find('{{', index)) != -1:
+        cursor = start + 2
+        quote = ''
+        while cursor < len(text):
+            char = text[cursor]
+            if quote:
+                if quote != '`' and char == '\\':
+                    cursor += 2
+                    continue
+                if char == quote:
+                    quote = ''
+            elif char in '`"\'':
+                quote = char
+            elif char == '/' and text.startswith('/*', cursor):
+                comment_end = text.find('*/', cursor + 2)
+                if comment_end == -1:
+                    cursor = len(text)
+                    continue
+                cursor = comment_end + 2
+                continue
+            elif text.startswith('}}', cursor):
+                spans.append((start, cursor + 2))
+                index = cursor + 2
+                break
+            cursor += 1
+        else:
+            break
+    return spans
+
+
+def _actions(text: str) -> list[str]:
+    """按出现顺序返回文本中的模板动作。"""
+    return [text[start:end] for start, end in _action_spans(text)]
+
+
+def _is_standalone(text: str, start: int, end: int) -> bool:
+    """判断动作是否独占所在行，允许前后只有空白。"""
+    line_start = text.rfind('\n', 0, start) + 1
+    line_end = text.find('\n', end)
+    if line_end == -1:
+        line_end = len(text)
+    return not text[line_start:start].strip() and not text[end:line_end].strip()
 
 
 def _mask(text: str, tool: str) -> tuple[str, list[tuple[str, str]]]:
@@ -120,31 +170,30 @@ def _mask(text: str, tool: str) -> tuple[str, list[tuple[str, str]]]:
             raise FormatError(f'{tool} is not supported for templates.')
 
     replacements: list[tuple[str, str]] = []
-    lines: list[str] = []
-    for line in text.splitlines(keepends=True):
-        start = 0
-        quote = ''
-        for match in _ACTION_RE.finditer(line):
-            action = match.group()
-            segment = line[start : match.start()]
-            lines.append(segment)
-            if string_quotes:
-                quote = _quote_after(segment, quote, string_quotes)
+    parts: list[str] = []
+    position = 0
+    quote = ''
+    for action_start, action_end in _action_spans(text):
+        action = text[action_start:action_end]
+        segment = text[position:action_start]
+        parts.append(segment)
+        if string_quotes:
+            quote = _quote_after(segment, quote, string_quotes)
 
-            placeholder = f'{_MARKER_PREFIX}{len(replacements)}__'
-            if comment_prefix and line.strip() == action:
-                placeholder = f'{comment_prefix}{placeholder}'
-            elif string_quotes and not quote:
-                placeholder = f'"{placeholder}"'
+        placeholder = f'{_MARKER_PREFIX}{len(replacements)}__'
+        if comment_prefix and _is_standalone(text, action_start, action_end):
+            placeholder = f'{comment_prefix}{placeholder}'
+        elif string_quotes and not quote:
+            placeholder = f'"{placeholder}"'
 
-            lines.append(placeholder)
-            replacements.append((placeholder, action))
-            start = match.end()
-        lines.append(line[start:])
+        parts.append(placeholder)
+        replacements.append((placeholder, action))
+        position = action_end
+    parts.append(text[position:])
 
-    masked = ''.join(lines)
+    masked = ''.join(parts)
     if '{{' in masked:
-        raise FormatError('A template action is incomplete or spans more than one line.')
+        raise FormatError('A template action is incomplete or unsupported.')
     return masked, replacements
 
 
@@ -159,7 +208,7 @@ def _restore(text: str, replacements: list[tuple[str, str]]) -> str:
     return text
 
 
-def _format_template(text: str, command: list[str]) -> str:
+def _format_template(text: str, command: list[str], *, is_partial: bool = False) -> str:
     """格式化模板，并用同一个格式化器校验渲染前后的结果。"""
     tool = Path(command[0]).name
     masked, replacements = _mask(text, tool)
@@ -171,8 +220,11 @@ def _format_template(text: str, command: list[str]) -> str:
         raise FormatError(f'{tool} changes its own output on a second pass.')
 
     restored = _restore(formatted, replacements)
-    if _ACTION_RE.findall(text) != _ACTION_RE.findall(restored):
+    if _actions(text) != _actions(restored):
         raise FormatError('The template actions changed.')
+    # `.chezmoitemplates` 下的模板依赖调用方传入的数据，不能直接渲染校验。
+    if is_partial:
+        return restored
 
     # 占位符长度会影响排版，例如 shell 注释的对齐，所以要比较渲染后的结果。
     failure = f'{tool} could not format the rendered file.'
@@ -203,7 +255,8 @@ def main(argv: list[str]) -> int:
     try:
         text = input_bytes.decode('utf-8')
         failure = f'{tool} could not format the file.'
-        text = _format_template(text, command) if is_template else _run(command, text, failure)
+        is_partial = path.resolve().is_relative_to(_PARTIAL_TEMPLATES_DIR)
+        text = _format_template(text, command, is_partial=is_partial) if is_template else _run(command, text, failure)
     except UnicodeDecodeError:
         reason = 'The input is not UTF-8.'
     except FormatError as exc:
