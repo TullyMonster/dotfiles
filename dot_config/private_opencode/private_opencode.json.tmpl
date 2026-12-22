@@ -4,7 +4,8 @@
     "cc-safety-net@latest",
     "@cortexkit/opencode-magic-context@latest",
     "@dietrichgebert/ponytail@latest",
-    "@slkiser/opencode-quota@latest"
+    "@slkiser/opencode-quota@latest",
+    {{ joinPath .chezmoi.homeDir ".config" "openchamber" "plugins" "openchamber" | toJson }}
   ],
   "update": "disable",
   "agents": {
