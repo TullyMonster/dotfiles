@@ -1,219 +1,327 @@
 {
   "openchamber": {
+    // OpenChamber 配置模型 (v2.10.2)：
+    // • OpenChamber 支持 4 种客户端类型 (surface)：`web`、`desktop`、`vscode` 和 `mobile`。
+    // • OpenChamber 各设置键只属于以下 3 种作用域 (scope) 之一：
+    //    ◦ 实例级 (instance)：由同一实例服务的所有客户端共享。保存在 ~/.config/openchamber/settings.json。
+    //    ◦ 用户配置级 (profile)：用户的偏好设置，可作为基础值跨客户端类型共享。部分键存在 `perSurface` 标记，可被对应的 surface 值应用覆盖。保存在 ~/.config/openchamber/preferences.json。
+    //    ◦ 设备级 (device)：保存在客户端的本地存储中，各设置键的值在设备间彼此独立。
     "preferences": {
       // ── 通用 ──────────────────────────────────────────────
-      // 文件与编辑器
-      "fileEditorKeymap": "default", // 文件编辑器键位映射
-      "fileTreeSide": "right", // 文件树位置
-      "autoSaveEnabled": true, // 自动保存文件
-      "confirmFileTreeMove": true, // 移动文件前确认
-      "directoryShowHidden": true, // 显示点文件
-      "defaultFileViewerPreview": true, // 以预览模式打开可预览文件
+      // OpenChamber 工具 » 进行中的工作 » 浏览器
+      "agentBrowserSharesLogins": false, // 智能体标签页使用我的登录状态 ⟨desktop⟩
       // 面板与链接
-      "sessionTabsEnabled": true, // 在页眉中以标签页显示会话
-      "layoutAnimations": true, // 面板动画
-      "openTrackerLinksOnBoard": true, // 在 OpenChamber 中打开 Issue 和拉取请求
-      // OpenCode CLI
-      "showOpenCodeUpdateNotifications": true, // 显示 OpenCode 更新通知
+      "sessionTabsEnabled": true, // 在页眉中以标签页显示会话 ⟨web, desktop⟩
+      "sessionTabsPerWorkspace": false, // 为每个项目、worktree 和空间使用单独的标签页 ⟨web, desktop⟩
+      "layoutAnimations": true, // 面板动画 ⟨web, desktop⟩
+      "sidebarEdgePeekEnabled": true, // 鼠标悬停窗口边缘时显示折叠的侧边栏 ⟨web, desktop⟩
+      "openTrackerLinksOnBoard": true, // 在 OpenChamber 中打开 Issue 和拉取请求 ⟨web, desktop, mobile⟩
+      "openLinksInBrowserPanel": false, // 在内置浏览器中打开链接 ⟨desktop⟩
+      "liveBrowserTabLimit": 5, // 保持加载的浏览器标签页 ⟨desktop⟩
+      // OpenCode 服务器
+      "showOpenCodeUpdateNotifications": true, // 显示 OpenCode 更新通知 ⟨web, desktop, mobile⟩
+      // 文件与编辑器
+      "fileEditorKeymap": "default", // 文件编辑器键位映射 ⟨all⟩
+      "fileEditorVimMappings": "", // Vim 键映射 ⟨all⟩
+      "fileTreeSide": "right", // 文件树位置 ⟨web, desktop⟩
+      "autoSaveEnabled": true, // 自动保存文件 ⟨all⟩
+      "confirmFileTreeMove": true, // 移动文件前确认 ⟨web, desktop⟩
+      "directoryShowHidden": true, // 显示点文件 ⟨web, desktop, mobile⟩
+      "defaultFileViewerPreview": true, // 以预览模式打开可预览文件 ⟨all⟩
+      // 终端
+      "terminalCloseOnExit": true, // Shell 退出时关闭标签页 ⟨web, desktop, mobile⟩
+      "terminalOpenOnProjectAction": true, // 项目操作启动时打开终端 ⟨web, desktop⟩
       // 消息流传输方式
-      "messageStreamTransport": "auto", // 优先使用 WebSocket，必要时回退到 SSE
+      "messageStreamTransport": "auto", // 消息流传输方式 ⟨all⟩
       // 隐私
-      "reportUsage": true, // 发送匿名使用报告
+      "reportUsage": true, // 发送匿名使用报告 ⟨all⟩
       // ── 外观 ──────────────────────────────────────────────
-      // 颜色模式与主题
-      "useSystemTheme": true, // 跟随系统
-      "lightThemeId": "opencode-light", // 浅色主题
-      "darkThemeId": "opencode-dark", // 深色主题
-      // 本地化
-      "locale": "zh-CN", // 语言
-      "timeFormatPreference": "24h", // 时间格式
-      "weekStartPreference": "monday", // 一周起始日
+      // 颜色模式
+      "useSystemTheme": true, // 跟随系统 ⟨web, desktop, mobile⟩
+      // 主题
+      "lightThemeId": "opencode-light", // 浅色 ⟨web, desktop, mobile⟩
+      "darkThemeId": "opencode-dark", // 深色 ⟨web, desktop, mobile⟩
       // 密度与字体
-      "uiFont": "system", // 界面字体
-      "customUiFont": "", // 自定义界面字体
-      "monoFont": "custom", // 代码字体
-      "customMonoFont": "MesloLGS NF", // 自定义代码字体
-      "fontSize": 100, // 界面字体大小
-      "terminalFontSize": 14, // 终端字体大小
-      "editorFontSize": 13, // 编辑器字体大小
-      "padding": 100, // 间距密度
+      "uiFont": "system", // 界面字体 ⟨web, desktop, vscode⟩
+      "customUiFont": "", // 自定义字体列表 ⟨web, desktop, vscode⟩
+      "monoFont": "custom", // 代码字体 ⟨all⟩
+      "customMonoFont": "MesloLGS NF", // 自定义字体列表 ⟨all⟩
+      "fontSize": 100, // 界面字体大小 ⟨web, desktop, vscode⟩
+      "chatFontSize": 100, // 聊天字体大小 ⟨web, desktop, vscode⟩
+      "uiFontWeight": "regular", // 界面字重 ⟨web, desktop, vscode⟩
+      "terminalFontSize": 14, // 终端字体大小 ⟨all⟩
+      "editorFontSize": 13, // 编辑器字体大小 ⟨all⟩
+      "padding": 100, // 间距密度 ⟨all⟩
+      // 本地化
+      "locale": "zh-CN", // 语言 ⟨all⟩
+      "timeFormatPreference": "24h", // 时间格式 ⟨all⟩
+      "weekStartPreference": "monday", // 一周起始日 ⟨web, desktop, mobile⟩
       // ── 聊天 ──────────────────────────────────────────────
-      // ── 消息
-      // 智能体活动
-      "chatRenderMode": "live", // 聊天渲染模式
-      "activityRenderMode": "collapsed", // 活动默认状态
-      "showReasoningTraces": false, // 显示推理轨迹
-      "collapsibleThinkingBlocks": true, // 可折叠推理块（需启用显示推理轨迹）
-      "expandReasoningWhileStreaming": false, // 流式输出时展开推理（需启用显示推理轨迹）
-      "showToolFileIcons": true, // 显示工具文件图标
-      "showTurnChangedFiles": true, // 显示已完成回合的更改文件
-      // 阅读
-      "wideChatLayoutEnabled": false, // 宽聊天布局
-      "streamingAutoFollowEnabled": true, // 流式输出时跟随新内容
-      "collapsibleUserMessages": true, // 折叠较长的用户消息
-      "stickyUserHeader": false, // 固定用户消息头
-      "promptNavigatorEnabled": true, // 提示词导航
-      "showSplitAssistantMessageActions": false, // 内联助手操作
-      // 格式
-      "userMessageRenderingMode": "markdown", // 用户消息渲染
-      "mermaidRenderingMode": "svg", // Mermaid 渲染
-      "diffLayoutPreference": "dynamic", // 差异布局
-      "codeBlockLineWrap": false, // 代码块自动换行
-      "tableCellWrap": true, // 表格单元格自动换行
-      "copyMessagesAsPlainText": false, // 以纯文本复制消息
-      "diffHideWhitespace": false, // 隐藏空白更改
-      // ── 输入框
-      // 发送
-      "enterToSend": true, // 发送快捷键
-      "enterToSendConfigured": true, // 发送键已显式选定
-      "followUpBehavior": "queue", // 追问处理行为
-      "largeTextPasteBehavior": "ask", // 粘贴大段文本
-      "allowPromptingSubagentSessions": false, // 允许向子智能体会话发送提示
-      "savePastedImagesAsFiles": true, // 将粘贴的图像保存为文件
-      // 草稿与历史
-      "inputSpellcheckEnabled": false, // 在文本输入框启用拼写检查
-      "inputHistoryScope": "session", // 输入历史范围
-      "inputHistoryLimit": 40, // 要记住的提示词数量
-      // ── 辅助
-      // 会话辅助
-      "draftStartersVisible": true, // 在新会话页面显示快捷入口
-      "sessionRecapEnabled": true, // 生成会话回顾
-      "sessionSuggestionEnabled": true, // 生成下一条用户消息建议
-      "sessionReviewOfferEnabled": true, // 提议审查更改
-      // 目标
-      "sessionGoalEnabled": true, // 启用会话目标
-      "sessionGoalChecker": "classifier", // 进度检查
-      "sessionGoalMaxAutoTurns": 20, // 轮次上限
-      "sessionGoalDefaultBudgetEnabled": false, // 默认词元预算
-      "sessionGoalDefaultBudget": 200000, // 词元预算
+      // 消息
+      // - 智能体活动
+      "showReasoningTraces": false, // 显示推理轨迹 ⟨all⟩
+      "collapsibleThinkingBlocks": true, // 启用可折叠推理块 ⟨all⟩
+      "expandReasoningWhileStreaming": false, // 流式输出时展开推理 ⟨all⟩
+      "showToolFileIcons": true, // 显示工具文件图标 ⟨all⟩
+      "keepEarlierReplies": true, // 保持较早的回复展开 ⟨all⟩
+      "keepStepNotes": false, // 保留步骤之间的文本 ⟨all⟩
+      "expandAllSteps": false, // 保持所有步骤展开 ⟨all⟩
+      "showTurnChangedFiles": true, // 显示已完成回合的更改文件 ⟨all⟩
+      "toolJsonViewMode": "formatted", // 显示格式化 JSON ⟨设置页不显示⟩
+      // - 阅读
+      "chatWidth": "default", // 聊天宽度 ⟨all⟩
+      "collapsibleUserMessages": true, // 折叠较长的用户消息 ⟨all⟩
+      "stickyUserHeader": false, // 固定用户消息头 ⟨all⟩
+      "promptNavigatorEnabled": true, // 提示词导航 ⟨all⟩
+      "showSplitAssistantMessageActions": false, // 内联助手操作 ⟨all⟩
+      // - 格式
+      "userMessageRenderingMode": "markdown", // 用户消息渲染 ⟨all⟩
+      "mermaidRenderingMode": "svg", // Mermaid 渲染 ⟨all⟩
+      "diffLayoutPreference": "dynamic", // 差异布局 ⟨web, desktop, mobile⟩
+      "codeBlockLineWrap": false, // 代码块自动换行 ⟨all⟩
+      "tableCellWrap": true, // 表格单元格自动换行 ⟨all⟩
+      "copyMessagesAsPlainText": false, // 以纯文本复制消息 ⟨all⟩
+      // - 图片
+      "imageExportTarget": "clipboard", // 保存图片 ⟨all⟩
+      // 输入框
+      // - 发送
+      "selectionQuickReplies": [
+        {
+          "icon": "thumb-up",
+          "prompt": "我觉得不错。"
+        },
+        {
+          "icon": "question-mark",
+          "prompt": "这样做的目的是什么？"
+        }
+      ], // 选中文本快捷回复 ⟨all⟩
+      "enterToSend": true, // 发送快捷键 ⟨web, desktop, vscode⟩
+      "enterToSendConfigured": true, // 记录已明确选定「发送快捷键」 ⟨设置页不显示⟩
+      "mobileReturnKeySends": false, // 换行键发送 ⟨mobile⟩
+      "followUpBehavior": "queue", // 追问处理行为 ⟨all⟩
+      "largeTextPasteBehavior": "ask", // 粘贴大段文本 ⟨all⟩
+      "documentAttachBehavior": "ask", // Office 文档 ⟨all⟩
+      "attachmentSaveMode": "all", // 将附件保存为文件 ⟨all⟩
+      "allowPromptingSubagentSessions": false, // 允许向子智能体会话发送提示 ⟨all⟩
+      "snippetPickerEnabled": true, // 输入 # 时建议代码片段 ⟨all⟩
+      // - 切换智能体
+      "keepModelOnAgentSwitch": false, // 切换智能体时保留模型和思考等级 ⟨all⟩
+      // - 草稿与历史
+      "inputSpellcheckEnabled": false, // 在文本输入框启用拼写检查 ⟨web, desktop, vscode⟩
+      "inputHistoryScope": "session", // 输入历史范围 ⟨all⟩
+      "inputHistoryLimit": 40, // 要记住的提示词数量 ⟨all⟩
+      // 辅助
+      // - 会话辅助
+      "draftStartersVisible": true, // 在新会话页面显示快捷入口 ⟨all⟩
+      "sessionRecapEnabled": true, // 生成会话回顾 ⟨all⟩
+      "sessionSuggestionEnabled": true, // 生成下一条用户消息建议 ⟨all⟩
+      "sessionReviewOfferEnabled": true, // 提议审查更改 ⟨web, desktop, mobile⟩
+      // - 目标
+      "sessionGoalEnabled": true, // 启用会话目标 ⟨web, desktop, mobile⟩
+      "sessionGoalChecker": "classifier", // 进度检查 ⟨web, desktop, mobile⟩
+      "sessionGoalMaxAutoTurns": 20, // 轮次上限 ⟨web, desktop, mobile⟩
+      "sessionGoalDefaultBudgetEnabled": false, // 默认词元预算 ⟨web, desktop, mobile⟩
+      "sessionGoalDefaultBudget": 200000, // 默认词元预算 ⟨web, desktop, mobile⟩
       // ── 通知 ──────────────────────────────────────────────
       // 通知投递
-      "nativeNotificationsEnabled": true, // 启用通知
-      "notificationMode": "hidden-only", // 应用聚焦时通知
+      "nativeNotificationsEnabled": true, // 启用通知 ⟨all⟩
+      "notificationMode": "hidden-only", // 应用聚焦时通知 ⟨all⟩
       // 通知事件
-      "notifyOnCompletion": true, // 智能体完成
-      "notifyOnSubtasks": true, // 子智能体完成
-      "notifyOnError": true, // 智能体错误
-      "notifyOnQuestion": true, // 智能体提问
+      "notifyOnCompletion": true, // 智能体完成 ⟨all⟩
+      "notifyOnWorkDone": false, // 工作似乎已完成 ⟨web, desktop, mobile⟩
+      "notifyOnWaitingOnYou": true, // 智能体正在等你 ⟨web, desktop, mobile⟩
+      "notifyOnPullRequests": true, // 您要合并的拉取请求 ⟨web, desktop, mobile⟩
+      "notifyOnSubtasks": true, // 子智能体完成 ⟨all⟩
+      "notifyOnError": true, // 智能体错误 ⟨all⟩
+      "notifyOnQuestion": true, // 智能体提问 ⟨all⟩
+      "maxLastMessageLength": 250, // 通知中末条消息的最大字符数 ⟨设置页不显示⟩
       // ── 会话 ──────────────────────────────────────────────
       // 新会话
-      "defaultModel": "opencode-go/deepseek-v4.1-flash", // 模型
-      "defaultVariant": "high", // 思考变体
-      "defaultAgent": "build", // 智能体
+      "defaultModel": "opencode-go/deepseek-v4.1-flash", // 模型 ⟨all⟩
+      "defaultVariant": "high", // 思考等级 ⟨all⟩
+      "defaultAgent": "build", // 智能体 ⟨all⟩
+      // 聊天
+      "chatsDefaultModel": "opencode-go/deepseek-v4.1-flash", // 模型 ⟨all⟩
+      "chatsDefaultVariant": "default", // 思考等级 ⟨all⟩
+      "chatsDefaultAgent": "plan", // 智能体 ⟨all⟩
       // 其他模型
-      "smallModelUseDefault": false, // 使用默认小模型
-      "smallModelOverride": "opencode-go/deepseek-v4.1-flash", //小模型（覆写 OpenCode 的 title 智能体所用的模型）
-      "smallModelVariant": "default", // 小模型思考变体
-      "walkthroughModelOverride": "opencode-go/deepseek-v4.1-flash", // 改动导读模型（覆写小模型）
-      "walkthroughModelVariant": "default", // 导读模型思考变体
+      "smallModelUseDefault": false, // 使用默认小模型 ⟨all⟩
+      "smallModelOverride": "opencode-go/deepseek-v4.1-flash", // 小模型 ⟨all⟩
+      "smallModelVariant": "default", // 思考等级 ⟨all⟩
+      "walkthroughModelOverride": "opencode-go/deepseek-v4.1-flash", // 改动导读模型 ⟨all⟩
+      "walkthroughModelVariant": "default", // 思考等级 ⟨all⟩
       // 用量限制
-      "fallbackModel": "opencode-go/deepseek-v4.1-flash", // 备用模型
-      "fallbackVariant": "high", // 备用模型思考变体
+      "fallbackModel": "opencode-go/deepseek-v4.1-flash", // 备用模型 ⟨web, desktop, mobile⟩
+      "fallbackVariant": "high", // 思考等级 ⟨web, desktop, mobile⟩
       // 侧边栏
-      "sidebarShowChatsSection": true, // 在侧边栏中显示聊天
-      "sidebarShowWorkSection": true, // 在侧边栏中显示进行中
-      "sessionWorkEnabled": true, // 显示进行中的会话
-      "sidebarProjectSortOrder": "recent", // 排序项目
-      "sidebarProjectDisplayMode": "all", // 显示项目
+      "sidebarShowChatsSection": true, // 在侧边栏中显示聊天 ⟨web, desktop, mobile⟩
+      "sidebarShowSubagentSessions": true, // 显示子代理会话 ⟨all⟩
+      "sessionWorkEnabled": true, // 显示进行中的会话 ⟨all⟩
+      "sessionDoneHintEnabled": false, // 「看起来已完成」提示 ⟨all⟩
+      "sessionWorkAutoDoneDays": 0, // 自动结束不活跃的工作 ⟨all⟩
+      // 会话费用
+      "sessionCostAlertsEnabled": true, // 会话费用过高时提醒 ⟨all⟩
+      "sessionCostWarnThreshold": 5, // 变黄金额（美元） ⟨all⟩
+      "sessionCostCriticalThreshold": 10, // 变红金额（美元） ⟨all⟩
       // 会话保留
-      "showDeletionDialog": true, // 显示删除对话框
+      "showDeletionDialog": true, // 显示删除对话框 ⟨all⟩
+      // ── 快捷键 ────────────────────────────────────────────
+      "shortcutOverrides": {}, // 自定义快捷键 ⟨设置页不显示⟩
       // ── 语音 ──────────────────────────────────────────────
       // 语音识别
-      "dictationEnabled": true, // 启用语音输入
-      "sttLanguage": "", // 语言
+      "dictationEnabled": true, // 启用语音输入 ⟨web, desktop, mobile⟩
+      "dictationAutoSend": false, // 停止听写时发送 ⟨web, desktop, mobile⟩
+      "sttLanguage": "", // 语言 ⟨web, desktop, mobile⟩
+      "sttPrompt": "", // 转录提示词 ⟨web, desktop, mobile⟩
+      "sttCorrectTranscript": false, // 修正听错的词 ⟨web, desktop, mobile⟩
       // ── 用量 ──────────────────────────────────────────────
-      "usageDisplayMode": "remaining", // 显示指标
+      "usageDisplayMode": "remaining", // 显示 ⟨all⟩
+      "usageResetDisplay": "absolute", // 重置时间 ⟨all⟩
       // ── Git ──────────────────────────────────────────────
       // Git 偏好设置
-      "filesViewShowGitignored": false // 显示 Gitignored 文件
+      "gitChangesViewMode": "flat", // 更改视图 ⟨web, desktop, mobile⟩
+      "gitmojiEnabled": false, // 启用 Gitmoji 选择器 ⟨web, desktop, mobile⟩
+      "filesViewShowGitignored": false, // 显示 Gitignored 文件 ⟨web, desktop, mobile⟩
+      // ── 会话侧边栏 ────────────────────────────────────────
+      // 自定义分区
+      "sidebarShowPinnedSection": true, // 已置顶 ⟨设置页不显示⟩
+      "sessionWorkIncludesPinned": false, // 也可进行中 ⟨设置页不显示⟩
+      "sidebarKeepPinnedInPlace": false, // 也在项目中 ⟨设置页不显示⟩
+      "sidebarShowWorkSection": true, // 进行中 ⟨设置页不显示⟩
+      "sidebarKeepWorkInPlace": false, // 也在项目中 ⟨设置页不显示⟩
+      // 显示模式
+      "sidebarProjectSortOrder": "recent", // 排序项目 ⟨设置页不显示⟩
+      "sidebarProjectDisplayMode": "all", // 显示项目 ⟨设置页不显示⟩
+      "sidebarWorktreeNameByBranch": false, // 按分支命名 worktree ⟨设置页不显示⟩
+      // ── 工作状态面板 ──────────────────────────────────────
+      "workStatusPanelEnabled": true, // 切换工作状态面板 ⟨设置页不显示⟩
+      // ── 文件工具栏 ────────────────────────────────────────
+      "fileEditorWrapLines": false, // 自动换行 ⟨设置页不显示⟩
+      // ── 差异视图选项 ──────────────────────────────────────
+      "diffHideWhitespace": false, // 隐藏空白更改 ⟨设置页不显示⟩
+      "diffWrapLines": false, // 自动换行 ⟨设置页不显示⟩
+      // ── 引用预览 » 显示选项 ────────────────────────────────
+      "referencePreviewNewestFirst": false, // 最新优先 ⟨设置页不显示⟩
+      "referencePreviewCollapseDescription": false // 折叠描述 ⟨设置页不显示⟩
     },
     "settings": {
       // ── 通用 ──────────────────────────────────────────────
+      // OpenChamber 工具
+      // - 进行中的工作
+      "agentControlToolEnabled": true, // 会话和工作树
+      "agentWorkflowToolEnabled": true, // 工作流
+      "agentWorkflowAutoApprove": false, // 无需我批准即开始运行（始终）
+      "agentWorkflowAutoApproveLeads": false, // 无需我批准即开始运行（仅负责人）
+      "leadsAutoCompact": true, // 缩短休眠中的 lead
+      "agentScheduleToolEnabled": true, // 计划任务
+      "agentWebToolEnabled": true, // 浏览器
+      "browserProvider": "builtin", // 浏览器提供方
+      "agentTerminalToolEnabled": false, // 终端面板
+      "agentActionsToolEnabled": true, // 项目操作
+      // - 在聊天中
+      "agentRenderToolEnabled": true, // 图表和原型
+      "agentImageToolEnabled": false, // 图像
+      "agentImageModel": "providerID/modelID", // 图像模型
+      "agentSecretToolEnabled": true, // 密钥
+      "agentNotifyToolEnabled": true, // 通知
+      // - 智能体知道的内容
+      "agentMemoryToolEnabled": true, // 记忆
+      "agentMemoryDreamingEnabled": true, // 整理记忆
+      "agentMemoryDreamingModel": "opencode-go/deepseek-v4.1-flash", // 模型
+      "agentMemoryDreamingVariant": "high", // 思考等级
+      "agentKnowledgeToolEnabled": true, // 项目知识
+      "agentUsageToolEnabled": true, // 用量限额
+      // OpenCode 服务器
+      "opencodeBinary": "", // OpenCode 可执行文件路径
+      "useGlobalOpenCodeService": false, // 使用共享 OpenCode 服务
+      // 出站代理
+      "outboundProxyUrl": "", // 代理地址
       // 终端
       "terminalShell": "auto", // 终端 Shell
       "terminalLoginShells": [], // 作为登录 Shell 启动
-      // OpenChamber 工具
-      "agentControlToolEnabled": true, // 智能体控制工具
-      "agentScheduleToolEnabled": true, // 智能体计划工具
-      "agentWebToolEnabled": true, // OpenChamber Web 工具
-      "browserProvider": "builtin", // 浏览器提供方
-      "agentNotifyToolEnabled": true, // 智能体通知工具
-      "agentRenderToolEnabled": true, // 智能体展示工具
-      "agentMemoryToolEnabled": true, //
-      "agentKnowledgeToolEnabled": true, // 项目知识工具
-      "agentToolsCodeMode": false, // 通过 Code Mode 运行
       // ── 外观 ──────────────────────────────────────────────
-      // 应用安装
+      // PWA 安装
       "pwaAppName": "", // 安装应用名称
       "pwaOrientation": "system", // 安装方向
       // ── 聊天 ──────────────────────────────────────────────
-      // 消息搜索
+      // 消息
+      // - 消息搜索
       "messageSearchEnabled": true, // 在所有对话中搜索消息
-      "messageSearchReasoningEnabled": false, // 同时搜索智能体的推理
+      // ── 通知 ──────────────────────────────────────────────
+      // 通知投递
+      "suppressMobilePushWhileDesktopActive": true, // 使用电脑时静音手机推送通知
       // ── 会话 ──────────────────────────────────────────────
       // 新会话
       "permissionDefaultMode": "safety", // 权限
       // 会话保留
-      "autoDeleteEnabled": false, // 启用自动清理
-      "sessionRetentionOnlyArchived": false, // 适用于已归档的会话
-      "autoDeleteAfterDays": 30, // 保留时长（天）
+      "autoDeleteEnabled": true, // 启用自动清理
+      "sessionRetentionIncludeInWork": false, // 包含“进行中”的会话
+      "sessionRetentionOnlyArchived": false, // 适用于
+      "autoDeleteAfterDays": 120, // 保留时长
       "sessionRetentionAction": "archive", // 会话过期时
-      "mergedWorktreeCleanupEnabled": false, // PR 合并后归档会话并移除工作树
+      // 已完成的工作树
+      "worktreeArchiveOnDoneEnabled": true, // 将工作树标记为完成时归档
+      "mergedWorktreeCleanupEnabled": false, // 工作树的 PR 合并后归档
       // ── 语音 ──────────────────────────────────────────────
       // 语音识别
       "sttProvider": "openai-compatible", // 提供方
       "sttServerUrl": "https://api.siliconflow.cn/v1", // 服务器 URL
-      "sttModel": "Qwen/Qwen3-ASR-1.7B" // 模型
+      "sttModel": "XingChenAGI/XingChenASR-V3.2-Ultra", // 模型
+      // ── 关于 ──────────────────────────────────────────────
+      "serverUpdateChannel": "stable" // 更新
     },
     "routing": {
-      // ── Auto 模式 ──────────────────────────────────────────
+      // ── 路由 ──────────────────────────────────────────────
+      // Auto 模式
       "enabled": true, // 启用 Auto 模式
       "preserveCache": true, // 尽量保留缓存
+      "minConfidence": 0.6, // Auto 模式的类别置信度下限，低于此值改用备用模型 ⟨设置页不显示⟩
       "fallback": {
         "model": {
-          // 备用模型
-          "providerID": "opencode-go",
-          "modelID": "deepseek-v4.1-flash"
+          "providerID": "opencode-go", // 备用模型（提供方 ID）
+          "modelID": "deepseek-v4.1-flash" // 备用模型（模型 ID）
         },
-        "variant": "low" // 备用思考级别
+        "variant": "low" // 思考等级
       }
-      // ── 类别 ──────────────────────────────────────────────
+      // 类别
+      // 内置类别用原 ID 和 builtin: true；自定义类别需 builtin: false，并提供「名称」和「描述」。
       // "categories": {
       //   "trivial": {
-      //     "builtin": true, // 内置
-      //     "disabled": false, // 禁用
-      //     "deleted": false, // 已移除
+      //     "disabled": false, // 启用 {name} 类别（取反）
       //     "name": "机械任务", // 名称
+      //     "description": "描述什么任务应归入这个类别", // 描述（内置类别可省略）
       //     "agent": "...", // 智能体
       //     "model": { "providerID": "...", "modelID": "..." }, // 模型
-      //     "variant": "..." // 思考变体
+      //     "variant": "...", // 思考等级
+      //     "deleted": false, // 移除（内置类别的删除标记）
+      //     "builtin": true // 内置类别标记，无对应控件
       //   },
       //   "research": {
-      //     "builtin": true,
       //     "disabled": false,
-      //     "deleted": false,
       //     "name": "代码调研",
       //     "agent": "...",
       //     "model": { "providerID": "...", "modelID": "..." },
-      //     "variant": "..."
+      //     "variant": "...",
+      //     "deleted": false,
+      //     "builtin": true
       //   },
       //   "implement": {
-      //     "builtin": true,
       //     "disabled": false,
-      //     "deleted": false,
       //     "name": "常规开发",
       //     "agent": "...",
       //     "model": { "providerID": "...", "modelID": "..." },
-      //     "variant": "..."
+      //     "variant": "...",
+      //     "deleted": false,
+      //     "builtin": true
       //   },
       //   "hard": {
-      //     "builtin": true,
       //     "disabled": false,
-      //     "deleted": false,
       //     "name": "高难攻坚",
       //     "agent": "...",
       //     "model": { "providerID": "...", "modelID": "..." },
-      //     "variant": "..."
+      //     "variant": "...",
+      //     "deleted": false,
+      //     "builtin": true
       //   }
       // }
     }
