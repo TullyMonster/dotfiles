@@ -1,0 +1,66 @@
+{{- $data := .data -}}
+{{- $key := .key -}}
+{{- $spec := index (dict
+  "settings" (dict "check" `type == "object"` "label" "设置文件" "require" "单个可合并的 JSON 对象" "empty" `{}` "newline" ``)
+  "preferences" (dict "check" `type == "object" and .version == 1 and (.fields | type == "object") and all(.fields[]; type == "object")` "label" "偏好设置文件" "require" "可合并的 version 1 文档" "empty" `{"version":1,"fields":{}}` "newline" ``)
+  "routing" (dict "check" `type == "object" and .version == 1` "label" "路由配置文件" "require" "可合并的 version 1 文档" "empty" `{"version":1}` "newline" `\n`)
+) $key -}}
+set -eu
+
+. "{{ $data.chezmoi.sourceDir }}/dot_local/lib/shell/log.sh"
+
+jq_bin="$("{{ or (lookPath "mise") (joinPath $data.chezmoi.homeDir ".local" "bin" "mise") }}" where jq@latest)/jq"
+
+managed=$(
+  cat << 'EOF'
+{{ if index $data.openchamber $key }}{{ index $data.openchamber $key | toJson }}{{ else }}{}{{ end }}
+EOF
+)
+
+current=$(mktemp)
+trap 'rm -f "${current}"' EXIT
+cat > "${current}"
+[ -s "${current}" ] || printf '%s{{ $spec.newline }}' '{{ $spec.empty }}' > "${current}"
+
+if ! "${jq_bin}" -es 'length == 1 and (.[0] | {{ $spec.check }})' < "${current}" > /dev/null 2>&1; then
+  error 'OpenChamber {{ $spec.label }} "{{ $data.chezmoi.targetFile | replace $data.chezmoi.homeDir "~" }}" 不是{{ $spec.require }}，已原样保留。'
+  cat "${current}"
+  exit 0
+fi
+
+merged=$("${jq_bin}" --argjson managed "${managed}" '
+{{- if eq $key "preferences" }}
+def deepmerge($new):
+  if type == "object" and ($new | type == "object") then
+    reduce ($new | to_entries[]) as $e (.; .[$e.key] |= deepmerge($e.value))
+  else $new end;
+
+def entry($old; $wanted):
+  ($old.value | deepmerge($wanted)) as $next
+  | if $old.value == $next then $old
+    else {value: $next, updatedAt: (now * 1000 | floor)}
+      + (if ($old.surfaces | type) == "object" then {surfaces: $old.surfaces} else {} end)
+    end;
+
+.fields as $cur
+| .fields = ($cur + ($managed | with_entries(
+    .key as $k | .value as $wanted | .value = entry($cur[$k] // {}; $wanted)
+  )))
+{{- else }}
+def deepmerge($new):
+  if type == "object" and ($new | type == "object") then
+    reduce ($new | to_entries[]) as $e (.; .[$e.key] |= deepmerge($e.value))
+  else $new end;
+deepmerge($managed)
+{{- end }}
+' < "${current}")
+
+if {
+  cat "${current}"
+  printf '\n%s' "${merged}"
+} \
+  | "${jq_bin}" -es 'length == 2 and .[0] == .[1]' > /dev/null 2>&1; then
+  cat "${current}"
+else
+  printf '%s{{ $spec.newline }}' "${merged}"
+fi

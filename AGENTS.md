@@ -33,7 +33,7 @@ chezmoi 通过文件名前缀和后缀编码 target 行为，前缀顺序有严�
 - 变量引用一律写成 `${...}`（含 `$1`、`$#`、`$@`、`$arr[i]`、算术中的 `10#${x}`）；`(( ))` 内的裸名字保持原样。
 - 引号：字面量用单引号；含展开的字符串用双引号（如 `"${var}"`、`"${var:-default}"`）；有意做模式匹配时不加引号，必要时用转义；空串写成 `''`。
 - 命名：脚本内部的函数与变量用小写加下划线前缀（如 `_func_*`）；全大写只留给会被 `export` 或对外可配置的名字；常量仅作约定（`typeset -g`），不用 `typeset -r`。
-- Shell 日志函数统一由 `~/.local/lib/shell/log.sh` 提供，通过 `. "${HOME}/.local/lib/shell/log.sh"` 加载，不再定义其他日志函数。首次部署的 `before` 脚本若需使用，应通过模板中的 `.chezmoi.sourceDir` 加载 source 中的 `dot_local/lib/shell/log.sh`，因为目标文件尚未部署。
+- 统一由 `~/.local/lib/shell/log.sh` 提供 Shell 日志函数。需要加载这些日志函数的脚本，应根据脚本执行时 `log.sh` 文件的就绪状态选择合适的加载方式（已就绪，`. "${HOME}/.local/lib/shell/log.sh"`；未就绪，`"{{ .chezmoi.sourceDir }}/dot_local/lib/shell/log.sh"` 或 `. "${CHEZMOI_SOURCE_DIR}/dot_local/lib/shell/log.sh"`）。
   - `info()`：正常流程、状态变化、关键步骤，写标准输出
   - `warn()`：可继续运行，但有潜在问题，写标准错误
   - `error()`：明确出错，但不自动退出，写标准错误
